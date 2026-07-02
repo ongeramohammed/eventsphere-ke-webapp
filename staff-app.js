@@ -5,13 +5,14 @@ let realtimeSocket=null;
 function staffRealtimeEventId(){const db=load(); return $('#gameEvent')?.value.trim() || $('#scoreEvent')?.value.trim() || $('#raceEvent')?.value.trim() || $('#incidentEvent')?.value.trim() || db.events[0]?.id || 'EV-DEMO'}
 function connectStaffLive(){
   if(realtimeSocket){realtimeSocket.close(); realtimeSocket=null;}
+  if(!apiConfig().enabled){ if($('#realtimeState')) $('#realtimeState').textContent='Realtime off — enable backend API first'; logSync('Phone live connection skipped: backend API is disabled.', false); return; }
   realtimeSocket=connectRealtime(staffRealtimeEventId(), msg=>{ if(msg.type==='connection.ready') logSync('Phone live ready: '+msg.event_id,true); else logSync('Phone live update: '+msg.type,true); }, state=>{ if($('#realtimeState')) $('#realtimeState').textContent=state; });
 }
 
 function load(){return JSON.parse(localStorage.getItem(KEY)||'{"events":[{"id":"EV-DEMO","name":"Demo"}],"tickets":[],"checks":[],"scores":[],"races":[],"replays":[],"sportResults":[],"syncLog":[]}')}
 function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
 function logSync(msg, ok=true){const db=load(); db.syncLog ||= []; db.syncLog.unshift({msg, ok, ts:Date.now()}); db.syncLog=db.syncLog.slice(0,12); save(db); updateApiPanel();}
-function setupApiPanel(){ $('#staffLiveBtn')?.addEventListener('click',connectStaffLive);const cfg=apiConfig(); $('#apiBase').value=cfg.baseUrl; $('#apiToggle').checked=cfg.enabled; updateApiPanel(); $('#apiSave').onclick=async()=>{setApiConfig({enabled:$('#apiToggle').checked, baseUrl:$('#apiBase').value.trim()||DEFAULT_API.baseUrl}); updateApiPanel(); if(apiConfig().enabled){try{const h=await testBackend(); logSync('Backend connected: '+h.service,true); connectStaffLive();}catch(err){logSync('Backend connection failed: '+err.message,false)}}};}
+function setupApiPanel(){ $('#staffLiveBtn')?.addEventListener('click',connectStaffLive);const cfg=apiConfig(); $('#apiBase').value=cfg.baseUrl; $('#apiToggle').checked=cfg.enabled; updateApiPanel(); $('#apiSave').onclick=async()=>{setApiConfig({enabled:$('#apiToggle').checked, baseUrl:$('#apiBase').value.trim()||DEFAULT_API.baseUrl}); updateApiPanel(); if(apiConfig().enabled){try{const h=await testBackend(); logSync('Backend connected: '+h.service,true); connectStaffLive();}catch(err){logSync('Backend connection failed: '+err.message,false)}}else{logSync('Offline staff mode saved. Validation will use local tickets.', true); if($('#realtimeState')) $('#realtimeState').textContent='Realtime off — backend disabled';}};}
 function updateApiPanel(){if($('#apiState')) $('#apiState').textContent=apiStatusText(); const db=load(); if($('#syncLog')) $('#syncLog').innerHTML=(db.syncLog||[]).map(x=>`<li class="${x.ok?'oktxt':'badtxt'}">${new Date(x.ts).toLocaleTimeString()} — ${x.msg}</li>`).join('') || '<li>No sync activity yet.</li>';}
 let qrScanner=null;
 function setQrState(msg){ if($('#qrScanState')) $('#qrScanState').textContent=msg; }
