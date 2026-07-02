@@ -1,0 +1,172 @@
+openapi: 3.1.0
+info:
+  title: EventSphere KE API
+  version: 1.0.0
+  description: Production API contract for Kenyan full-event planning, ticketing, timing, scoring and replay operations.
+servers:
+  - url: https://api.eventsphere.ke/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    EventCreate:
+      type: object
+      required: [name, event_type]
+      properties:
+        name: { type: string }
+        event_type: { type: string, enum: [concert, conference, wedding, church_fundraiser, school_sports, football, race, expo, county_event, other] }
+        venue_name: { type: string }
+        starts_at: { type: string, format: date-time }
+    TicketCreate:
+      type: object
+      required: [event_id, guest_name, ticket_type_id]
+      properties:
+        event_id: { type: string, format: uuid }
+        ticket_type_id: { type: string, format: uuid }
+        guest_name: { type: string }
+        guest_phone: { type: string }
+    CheckinRequest:
+      type: object
+      required: [pass_code, gate_name, device_id]
+      properties:
+        pass_code: { type: string }
+        gate_name: { type: string }
+        device_id: { type: string, format: uuid }
+        device_time: { type: string, format: date-time }
+    RaceFinishCapture:
+      type: object
+      required: [event_id, bib_number, source]
+      properties:
+        event_id: { type: string, format: uuid }
+        bib_number: { type: string }
+        participant_name: { type: string }
+        category: { type: string }
+        checkpoint_name: { type: string, default: finish }
+        device_time: { type: string, format: date-time }
+        source: { type: string, enum: [manual_phone, edge_hub, rfid, camera_ai, import] }
+    MatchEventCreate:
+      type: object
+      required: [event_id, match_clock_ms, event_kind]
+      properties:
+        event_id: { type: string, format: uuid }
+        match_clock_ms: { type: integer }
+        event_kind: { type: string, enum: [goal, yellow_card, red_card, substitution, penalty, timeout, foul, period_start, period_end] }
+        team_name: { type: string }
+        player_name: { type: string }
+        assist_player_name: { type: string }
+        notes: { type: string }
+paths:
+  /events:
+    post:
+      summary: Create event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventCreate' }
+      responses:
+        '201': { description: Event created }
+    get:
+      summary: List events visible to current user
+      responses:
+        '200': { description: Event list }
+  /events/{eventId}/dashboard:
+    get:
+      summary: Live command dashboard snapshot
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: KPIs, gates, payments, timeline and alerts }
+  /tickets:
+    post:
+      summary: Create ticket and signed QR pass
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketCreate' }
+      responses:
+        '201': { description: Ticket with signed pass_code and QR URL }
+  /payments/mpesa/stk:
+    post:
+      summary: Initiate M-Pesa STK push
+      responses:
+        '202': { description: STK request accepted }
+  /payments/mpesa/callback:
+    post:
+      security: []
+      summary: Safaricom Daraja C2B/STK callback endpoint
+      responses:
+        '200': { description: Callback accepted }
+  /checkins:
+    post:
+      summary: Validate ticket and record check-in attempt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckinRequest' }
+      responses:
+        '200': { description: valid, duplicate, invalid or payment_pending }
+  /sports/match-events:
+    post:
+      summary: Record goal/card/substitution with exact match clock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MatchEventCreate' }
+      responses:
+        '201': { description: Match event recorded and broadcast }
+  /race/finish-captures:
+    post:
+      summary: Capture race finish/checkpoint timestamp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RaceFinishCapture' }
+      responses:
+        '201': { description: Race capture recorded }
+  /replay-tags:
+    post:
+      summary: Create replay/video tag around a moment
+      responses:
+        '201': { description: Replay tag created }
+  /ai/reports/{eventId}:
+    post:
+      summary: Generate AI post-event or live operations report
+      responses:
+        '202': { description: Report job queued }
+
+  /sports/game-results:
+    post:
+      summary: Record a multi-sport or indoor-game result
+      description: Supports football/goal sports, table tennis, chess, skating, pool, darts, volleyball, basketball and custom indoor games.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, sport_type, competitor_a]
+              properties:
+                event_id: {type: string}
+                sport_type: {type: string, example: table_tennis}
+                game_name: {type: string, example: Singles Final}
+                competitor_a: {type: string}
+                competitor_b: {type: string}
+                score_a: {type: number}
+                score_b: {type: number}
+                set_number: {type: integer}
+                result_kind: {type: string, example: set_score}
+                clock_ms: {type: integer}
+                status: {type: string, example: final}
+                notes: {type: string}
+      responses:
+        '201': {description: Sport result recorded}

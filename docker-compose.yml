@@ -1,0 +1,23 @@
+services:
+  eventsphere-api:
+    build: ./eventsphere-ke-backend
+    container_name: eventsphere-ke-api
+    ports:
+      - "8010:8010"
+    environment:
+      EVENTSPHERE_DB: /data/eventsphere.db
+    volumes:
+      - eventsphere-data:/data
+    restart: unless-stopped
+
+  eventsphere-web:
+    image: nginx:alpine
+    container_name: eventsphere-ke-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./eventsphere-ke-web-mvp:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+volumes:
+  eventsphere-data:

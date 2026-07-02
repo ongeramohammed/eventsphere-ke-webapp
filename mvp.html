@@ -67,7 +67,7 @@
 
     <section id="tickets" class="view"><div class="section-head"><h2>Tickets & M-Pesa</h2><p>Generate a ticket with a unique pass ID, record M-Pesa code, then check in from gate/staff app.</p></div><form class="form-grid" id="ticketForm"><select name="eventId" id="ticketEvent"></select><input name="guest" placeholder="Guest name" required><input name="phone" placeholder="Phone number"><select name="type"><option>Regular</option><option>VIP</option><option>VVIP</option><option>Student</option><option>Vendor Booth</option><option>Staff Pass</option><option>Media Pass</option></select><input name="amount" type="number" placeholder="Amount KSh" required><input name="mpesa" placeholder="M-Pesa code / CASH / COMP"><button class="primary">Generate Ticket</button></form><div id="latestTicket" class="ticket-preview"></div><div class="table-card"><table><thead><tr><th>Pass ID</th><th>Guest</th><th>Type</th><th>Amount</th><th>Status</th><th>Checked</th></tr></thead><tbody id="ticketsTable"></tbody></table></div></section>
 
-    <section id="checkin" class="view"><div class="section-head"><h2>Check-in Console</h2><p>Manual ID entry now; phone camera QR decoding can be added with native app or scanner SDK.</p></div><form class="form-grid" id="checkForm"><input name="passId" placeholder="Enter pass ID e.g. ES-..." required><select name="gate"><option>Gate A</option><option>Gate B</option><option>VIP Gate</option><option>Media Gate</option></select><button class="primary">Validate & Check In</button></form><div id="checkResult" class="result-box"></div></section>
+    <section id="checkin" class="view"><div class="section-head"><h2>Check-in Console</h2><p>Validate pass IDs here, or use the Phone Staff App to scan real ticket QR codes with the camera.</p></div><form class="form-grid" id="checkForm"><input name="passId" placeholder="Enter pass ID e.g. ES-..." required><select name="gate"><option>Gate A</option><option>Gate B</option><option>VIP Gate</option><option>Media Gate</option></select><button class="primary">Validate & Check In</button></form><div id="checkResult" class="result-box"></div></section>
 
     <section id="score" class="view"><div class="section-head"><h2>Sports Scoring</h2><p>Record who scored at what match second, cards, assists and replay tags.</p></div><form class="form-grid" id="scoreForm"><select name="eventId" id="scoreEvent"></select><input name="minute" type="number" placeholder="Minute" required><input name="second" type="number" placeholder="Second" required><select name="kind"><option>Goal</option><option>Yellow Card</option><option>Red Card</option><option>Substitution</option><option>Penalty</option></select><input name="team" placeholder="Team"><input name="player" placeholder="Player"><input name="note" placeholder="Assist / details"><button class="primary">Log Match Event</button></form><ul class="timeline" id="scoreTimeline"></ul></section>
 
@@ -80,6 +80,8 @@
     <section id="reports" class="view"><div class="section-head"><h2>Reports</h2><p>Instant text report generated from the live event data.</p></div><textarea id="reportBox" rows="18" readonly></textarea><div class="top-actions"><button class="primary" id="refreshReport">Refresh Report</button><button class="ghost" id="copyReport">Copy Report</button></div></section>
   </main>
   <script src="api-client.js"></script>
+  <script src="assets/vendor/qrcode-generator.js"></script>
+  <script src="qr-tools.js"></script>
   <script src="mvp.js"></script>
-</body>
-</html>
+  </body>
+  </html>

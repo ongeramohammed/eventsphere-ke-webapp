@@ -13,6 +13,30 @@ function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
 function logSync(msg, ok=true){const db=load(); db.syncLog ||= []; db.syncLog.unshift({msg, ok, ts:Date.now()}); db.syncLog=db.syncLog.slice(0,12); save(db); updateApiPanel();}
 function setupApiPanel(){ $('#staffLiveBtn')?.addEventListener('click',connectStaffLive);const cfg=apiConfig(); $('#apiBase').value=cfg.baseUrl; $('#apiToggle').checked=cfg.enabled; updateApiPanel(); $('#apiSave').onclick=async()=>{setApiConfig({enabled:$('#apiToggle').checked, baseUrl:$('#apiBase').value.trim()||DEFAULT_API.baseUrl}); updateApiPanel(); if(apiConfig().enabled){try{const h=await testBackend(); logSync('Backend connected: '+h.service,true); connectStaffLive();}catch(err){logSync('Backend connection failed: '+err.message,false)}}};}
 function updateApiPanel(){if($('#apiState')) $('#apiState').textContent=apiStatusText(); const db=load(); if($('#syncLog')) $('#syncLog').innerHTML=(db.syncLog||[]).map(x=>`<li class="${x.ok?'oktxt':'badtxt'}">${new Date(x.ts).toLocaleTimeString()} — ${x.msg}</li>`).join('') || '<li>No sync activity yet.</li>';}
+let qrScanner=null;
+function setQrState(msg){ if($('#qrScanState')) $('#qrScanState').textContent=msg; }
+function acceptScannedPass(value){
+  const id=(value||'').trim();
+  if(!id){ setQrState('No QR code found. Try again or use manual entry.'); return; }
+  $('#staffPass').value=id;
+  setQrState('Scanned '+id+' — validating now.');
+  $('#staffCheck').click();
+}
+function setupQrScanner(){
+  $('#startQrScan')?.addEventListener('click',()=>{
+    try{
+      if(qrScanner) qrScanner.stop();
+      $('#qrVideo').style.display='block';
+      qrScanner=window.EventSphereQR.startQrCamera({video:$('#qrVideo'), canvas:$('#qrCanvas'), onResult:acceptScannedPass, onState:setQrState});
+    }catch(err){ setQrState(err.message); }
+  });
+  $('#stopQrScan')?.addEventListener('click',()=>{ if(qrScanner) qrScanner.stop(); qrScanner=null; $('#qrVideo').style.display='none'; setQrState('Scanner stopped.'); });
+  $('#qrImageInput')?.addEventListener('change',async e=>{
+    try{ const value=await window.EventSphereQR.decodeImageFile(e.target.files[0]); acceptScannedPass(value); }
+    catch(err){ setQrState('Could not decode QR image: '+err.message); }
+    e.target.value='';
+  });
+}
 document.querySelectorAll('.staff-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.staff-pane').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.pane).classList.add('active')});
 setInterval(()=>{$('#clock').textContent=new Date().toLocaleTimeString('en-KE',{hour12:false})+'.'+String(Date.now()%1000).padStart(3,'0')},73);
 $('#staffCheck').onclick=async()=>{let db=load(), id=$('#staffPass').value.trim(), box=$('#staffResult'); if(!id)return; try{const api=await apiRequest('/checkins',{method:'POST',body:JSON.stringify({pass_code:id,gate_name:'Phone Staff App'})}); box.className='result-box '+(api.result==='valid'?'ok':api.result==='duplicate'?'warn':'bad')+' staff-result'; box.innerHTML='<h3>'+api.result.toUpperCase()+'</h3><p>Backend/Edge Hub validation for '+id+'</p>'; let t=db.tickets.find(x=>x.id.toUpperCase()===id.toUpperCase()); if(t&&api.result==='valid')t.checked=true; db.checks.push({passId:id,gate:'Phone Staff App',result:api.result,apiSynced:true,ts:Date.now()}); save(db); logSync('Phone check-in synced: '+api.result,true); return;}catch(err){logSync('Phone check-in offline fallback: '+err.message,false)} let t=db.tickets.find(x=>x.id.toUpperCase()===id.toUpperCase()); if(!t){box.className='result-box bad staff-result';box.innerHTML='<h3>INVALID</h3><p>Pass not found.</p>';return} if(t.checked){box.className='result-box warn staff-result';box.innerHTML='<h3>ALREADY USED</h3><p>'+t.guest+'</p>';return} if(t.status!=='Paid'){box.className='result-box bad staff-result';box.innerHTML='<h3>PAYMENT PENDING</h3><p>'+t.guest+'</p>';return} t.checked=true; db.checks.push({passId:t.id,gate:'Phone Staff App',result:'valid',ts:Date.now()}); save(db); box.className='result-box ok staff-result'; box.innerHTML='<h3>VALID</h3><p>'+t.guest+' • '+t.type+'</p>'};
@@ -22,4 +46,4 @@ $('#gameSave').onclick=async()=>{let db=load(), eventId=$('#gameEvent').value.tr
 
 $('#finishNow').onclick=async()=>{let db=load(), now=Date.now(), eventId=$('#raceEvent').value.trim() || db.events[0]?.id || 'EV-DEMO', bib=$('#bib').value.trim(); db.races.push({eventId,bib,name:'',category:'Mobile Capture',ts:now,ms:now%1000}); save(db); try{await apiRequest('/race/finish-captures',{method:'POST',body:JSON.stringify({event_id:eventId,bib_number:bib,category:'Mobile Capture',source:'manual_phone'})}); logSync('Phone race finish synced',true)}catch(err){logSync('Phone race finish saved offline: '+err.message,false)} $('#finishOut').textContent='Finish saved: '+new Date(now).toLocaleTimeString('en-KE',{hour12:false})+'.'+String(now%1000).padStart(3,'0')};
 $('#incidentSave').onclick=async()=>{let db=load(), now=Date.now(), eventId=$('#incidentEvent').value.trim() || db.events[0]?.id || 'EV-DEMO', tag={eventId,kind:$('#incidentKind').value,camera:'Phone Camera',note:$('#incidentNote').value,time:new Date(now).toLocaleTimeString('en-KE',{hour12:false})+'.'+String(now%1000).padStart(3,'0'),ts:now}; db.replays.push(tag); save(db); try{await apiRequest('/replay-tags',{method:'POST',body:JSON.stringify({event_id:eventId,tag_kind:tag.kind,camera_name:'Phone Camera',video_time_ms:now,notes:tag.note})}); logSync('Phone replay/incident tag synced',true)}catch(err){logSync('Phone replay tag saved offline: '+err.message,false)} $('#incidentOut').textContent='Saved: '+tag.kind+' at '+tag.time};
-setupApiPanel();
+setupApiPanel(); setupQrScanner();
