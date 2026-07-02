@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <title>EventSphere KE MVP — Functional Demo</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="mvp.css" />
+</head>
+<body class="mvp-body">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">ES</div><div><strong>EventSphere KE</strong><span>Functional MVP</span></div></div>
+    <nav id="mvpNav">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="events">Events</button>
+      <button data-tab="tickets">Tickets & M-Pesa</button>
+      <button data-tab="checkin">Check-in Console</button>
+      <button data-tab="score">Scoring</button>
+      <button data-tab="multisport">Multi-Sports</button>
+      <button data-tab="timing">Race Timing</button>
+      <button data-tab="replay">Replay Tags</button>
+      <button data-tab="reports">Reports</button>
+    </nav>
+    <a class="side-link" href="staff-app.html">Open Phone Staff App →</a>
+    <a class="side-link" href="index.html">Back to concept deck →</a>
+  </aside>
+
+  <main class="app">
+    <header class="topbar">
+      <div><p class="eyebrow">Working offline MVP</p><h1 id="mvpTitle">Overview</h1></div>
+      <div class="top-actions"><button class="ghost" id="seedBtn">Reset Demo Data</button><button class="primary" id="exportBtn">Export JSON</button></div>
+    </header>
+
+    <section class="api-panel card">
+      <div>
+        <p class="eyebrow">Backend integration</p>
+        <h3 id="apiState">Offline demo mode</h3>
+        <p>Connect this web command center to the FastAPI backend when it is running. If the backend is offline, workflows safely fall back to local device storage.</p>
+      </div>
+      <div class="api-controls">
+        <label><input type="checkbox" id="apiToggle"> Use backend API</label>
+        <input id="apiBase" placeholder="http://127.0.0.1:8010">
+        <button class="ghost" id="apiSave" type="button">Save/Test API</button>
+        <button class="ghost" id="syncDashBtn" type="button">Sync Dashboard</button>
+        <button class="ghost" id="realtimeBtn" type="button">Connect Live</button>
+        <small id="realtimeState">Realtime off</small>
+      </div>
+      <ul id="syncLog" class="sync-log"><li>No sync activity yet.</li></ul>
+    </section>
+
+    <section id="overview" class="view active">
+      <div class="kpi-grid">
+        <div class="kpi"><span>Events</span><strong id="kpiEvents">0</strong><em>Templates loaded</em></div>
+        <div class="kpi"><span>Tickets</span><strong id="kpiTickets">0</strong><em>QR codes generated</em></div>
+        <div class="kpi"><span>Checked in</span><strong id="kpiChecked">0</strong><em>Gate scans/manual</em></div>
+        <div class="kpi"><span>Revenue</span><strong id="kpiRevenue">KSh 0</strong><em>M-Pesa/manual</em></div>
+      </div>
+      <div class="two-col">
+        <article class="card"><h3>What works in this MVP</h3><ul><li>Create multi-type Kenyan events.</li><li>Create tickets with unique QR-style pass IDs.</li><li>Record M-Pesa codes and payment status.</li><li>Check in guests and block duplicates.</li><li>Record football goals/cards at exact match seconds.</li><li>Run full sports results for football, table tennis, chess, skating, pool, darts, volleyball, basketball, athletics and indoor games.</li><li>Capture race finish timestamps to milliseconds.</li><li>Tag replay/video moments around goals, sets, checkmates, finishes or disputes.</li><li>Export event data for backup or backend migration.</li></ul></article>
+        <article class="card"><h3>Production path</h3><p>This static MVP uses browser storage. The production version should use backend API, PostgreSQL, Redis/WebSockets, Daraja, camera Edge Hub, and Android/iOS apps.</p><div class="chips"><span>Offline-first</span><span>Web + phone</span><span>QR check-in</span><span>Timing</span><span>Scoring</span><span>Replay-ready</span></div></article>
+      </div>
+    </section>
+
+    <section id="events" class="view"><div class="section-head"><h2>Create Event</h2><p>Choose event type; the system will later unlock specific modules automatically.</p></div><form class="form-grid" id="eventForm"><input name="name" placeholder="Event name e.g. Machakos County Marathon" required><select name="type"><option>Concert/Festival</option><option>Conference/Training</option><option>Football Match</option><option>Marathon/Race</option><option>Wedding/Gala</option><option>Church Fundraiser</option><option>School Sports Day</option><option>Indoor Games Tournament</option><option>Table Tennis Tournament</option><option>Chess Tournament</option><option>Skating Competition</option><option>Multi-Sport Festival</option><option>Expo/Trade Fair</option></select><input name="venue" placeholder="Venue"><input name="date" type="date"><button class="primary">Save Event</button></form><div class="table-card"><table><thead><tr><th>Name</th><th>Type</th><th>Venue</th><th>Date</th></tr></thead><tbody id="eventsTable"></tbody></table></div></section>
+
+    <section id="tickets" class="view"><div class="section-head"><h2>Tickets & M-Pesa</h2><p>Generate a ticket with a unique pass ID, record M-Pesa code, then check in from gate/staff app.</p></div><form class="form-grid" id="ticketForm"><select name="eventId" id="ticketEvent"></select><input name="guest" placeholder="Guest name" required><input name="phone" placeholder="Phone number"><select name="type"><option>Regular</option><option>VIP</option><option>VVIP</option><option>Student</option><option>Vendor Booth</option><option>Staff Pass</option><option>Media Pass</option></select><input name="amount" type="number" placeholder="Amount KSh" required><input name="mpesa" placeholder="M-Pesa code / CASH / COMP"><button class="primary">Generate Ticket</button></form><div id="latestTicket" class="ticket-preview"></div><div class="table-card"><table><thead><tr><th>Pass ID</th><th>Guest</th><th>Type</th><th>Amount</th><th>Status</th><th>Checked</th></tr></thead><tbody id="ticketsTable"></tbody></table></div></section>
+
+    <section id="checkin" class="view"><div class="section-head"><h2>Check-in Console</h2><p>Manual ID entry now; phone camera QR decoding can be added with native app or scanner SDK.</p></div><form class="form-grid" id="checkForm"><input name="passId" placeholder="Enter pass ID e.g. ES-..." required><select name="gate"><option>Gate A</option><option>Gate B</option><option>VIP Gate</option><option>Media Gate</option></select><button class="primary">Validate & Check In</button></form><div id="checkResult" class="result-box"></div></section>
+
+    <section id="score" class="view"><div class="section-head"><h2>Sports Scoring</h2><p>Record who scored at what match second, cards, assists and replay tags.</p></div><form class="form-grid" id="scoreForm"><select name="eventId" id="scoreEvent"></select><input name="minute" type="number" placeholder="Minute" required><input name="second" type="number" placeholder="Second" required><select name="kind"><option>Goal</option><option>Yellow Card</option><option>Red Card</option><option>Substitution</option><option>Penalty</option></select><input name="team" placeholder="Team"><input name="player" placeholder="Player"><input name="note" placeholder="Assist / details"><button class="primary">Log Match Event</button></form><ul class="timeline" id="scoreTimeline"></ul></section>
+
+    <section id="multisport" class="view"><div class="section-head"><h2>Full Multi-Sports Desk</h2><p>Handle goal sports, indoor games, table tennis, chess, skating, pool, darts, volleyball, basketball and any custom Kenyan event game.</p></div><form class="form-grid" id="multiSportForm"><select name="eventId" id="multiSportEvent"></select><select name="sport"><option value="football">Football / Goal Sport</option><option value="table_tennis">Table Tennis</option><option value="chess">Chess</option><option value="skating">Skating</option><option value="pool">Pool / Billiards</option><option value="darts">Darts</option><option value="volleyball">Volleyball</option><option value="basketball">Basketball</option><option value="badminton">Badminton</option><option value="scrabble">Scrabble</option><option value="custom_indoor">Custom Indoor Game</option></select><input name="gameName" placeholder="Game/round e.g. Semi Final, Board 1"><input name="competitorA" placeholder="Player/Team A" required><input name="competitorB" placeholder="Player/Team B / Clock"><input name="scoreA" type="number" step="0.001" placeholder="Score A / Time ms"><input name="scoreB" type="number" step="0.001" placeholder="Score B"><input name="setNumber" type="number" placeholder="Set/Round number"><select name="resultKind"><option value="score_update">Score update</option><option value="goal_sport">Goal / Point scored</option><option value="set_score">Set score</option><option value="checkmate">Checkmate</option><option value="draw">Draw</option><option value="timed_run">Timed run</option><option value="foul_penalty">Foul / Penalty</option><option value="final_result">Final result</option></select><select name="status"><option>live</option><option>final</option><option>disputed</option></select><input name="note" placeholder="Notes / replay reason"><button class="primary">Save Game Result</button></form><div class="table-card"><table><thead><tr><th>Sport</th><th>Game</th><th>Competitors</th><th>Score/Time</th><th>Status</th></tr></thead><tbody id="multiSportsTable"></tbody></table></div></section>
+
+    <section id="timing" class="view"><div class="section-head"><h2>Race Timing</h2><p>Capture accurate local timestamps to milliseconds. Production can sync officials' devices through Edge Hub/NTP.</p></div><form class="form-grid" id="raceForm"><select name="eventId" id="raceEvent"></select><input name="bib" placeholder="Bib number" required><input name="name" placeholder="Runner name"><select name="category"><option>10K Men</option><option>10K Women</option><option>21K Men</option><option>21K Women</option><option>School Race</option></select><button class="primary">Capture Finish Time Now</button></form><div class="table-card"><table><thead><tr><th>Pos</th><th>Bib</th><th>Name</th><th>Category</th><th>Timestamp</th></tr></thead><tbody id="raceTable"></tbody></table></div></section>
+
+    <section id="replay" class="view"><div class="section-head"><h2>Replay Tags</h2><p>Tag video moments for goal, finish-line proof, incident review or sponsor highlight.</p></div><form class="form-grid" id="replayForm"><select name="eventId" id="replayEvent"></select><select name="kind"><option>Goal replay</option><option>Finish line proof</option><option>Security incident</option><option>Sponsor highlight</option><option>Award moment</option></select><input name="camera" placeholder="Camera e.g. CAM 02 Finish Line"><input name="time" placeholder="Video time e.g. 00:43:12"><input name="note" placeholder="Notes"><button class="primary">Add Replay Tag</button></form><ul class="timeline" id="replayTimeline"></ul></section>
+
+    <section id="reports" class="view"><div class="section-head"><h2>Reports</h2><p>Instant text report generated from the live event data.</p></div><textarea id="reportBox" rows="18" readonly></textarea><div class="top-actions"><button class="primary" id="refreshReport">Refresh Report</button><button class="ghost" id="copyReport">Copy Report</button></div></section>
+  </main>
+  <script src="api-client.js"></script>
+  <script src="mvp.js"></script>
+</body>
+</html>

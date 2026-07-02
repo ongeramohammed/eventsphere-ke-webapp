@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <title>EventSphere KE — Smart Event Command Center</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">ES</div>
+      <div><strong>EventSphere KE</strong><span>Event Command Center</span></div>
+    </div>
+    <nav id="nav">
+      <button data-view="dashboard" class="active">Command Dashboard</button>
+      <button data-view="planner">Planning & Tasks</button>
+      <button data-view="ticketing">Ticketing & M-Pesa</button>
+      <button data-view="gate">Phone Gate Scanner</button>
+      <button data-view="sports">Sports Scoring</button>
+      <button data-view="race">Race Timing</button>
+      <button data-view="replay">Camera Replay</button>
+      <button data-view="ai">AI Event Assistant</button>
+      <button data-view="integrations">Integrations</button>
+    </nav>
+    <div class="status-pill"><span class="pulse"></span> Live sync active</div>
+  </aside>
+
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Kenya-ready • Real-time • Offline-safe</p>
+        <h1 id="pageTitle">Command Dashboard</h1>
+      </div>
+      <div class="top-actions">
+        <button class="ghost">Export Report</button>
+        <a class="primary" href="mvp.html" style="text-decoration:none">Open Functional MVP</a><button class="primary">Create Event</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="view active">
+      <div class="hero-grid">
+        <article class="hero-card">
+          <p class="eyebrow">Flagship concept</p>
+          <h2>One platform for planning, ticketing, scoring, timing, cameras, AI and live event control.</h2>
+          <p>Built for Kenyan concerts, churches, schools, races, football tournaments, conferences, weddings, expos, county events and corporate activations.</p>
+          <div class="hero-actions"><button class="primary">Open Live Control Room</button><button class="ghost">View Mobile App</button></div>
+        </article>
+        <article class="live-panel">
+          <div class="panel-head"><span>Machakos Sports & Expo Demo</span><strong>LIVE</strong></div>
+          <div class="scoreline"><span>VIP checked in</span><b>184</b></div>
+          <div class="scoreline"><span>Tickets scanned</span><b>2,847</b></div>
+          <div class="scoreline"><span>Revenue</span><b>KSh 1.42M</b></div>
+          <div class="scoreline"><span>Fraud attempts blocked</span><b>17</b></div>
+        </article>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>Tickets sold</span><strong>3,215</strong><em>+21% today</em></div>
+        <div class="kpi"><span>M-Pesa confirmed</span><strong>KSh 1,420,500</strong><em>STK + manual codes</em></div>
+        <div class="kpi"><span>Active devices</span><strong>38</strong><em>phones, PCs, cameras</em></div>
+        <div class="kpi"><span>AI risk score</span><strong>Low</strong><em>2 gates need staff</em></div>
+      </div>
+      <div class="two-col">
+        <article class="card"><h3>Universal event modes</h3><div class="chips"><span>Concerts</span><span>Marathons</span><span>Football</span><span>Weddings</span><span>Church fundraisers</span><span>Conferences</span><span>Expos</span><span>School sports</span><span>County events</span></div></article>
+        <article class="card"><h3>Live timeline engine</h3><ul class="timeline"><li><b>08:00:00</b> Gates opened</li><li><b>09:14:31.245</b> Runner 204 crossed checkpoint</li><li><b>10:22:11</b> Goal scored — Player 7</li><li><b>10:22:15</b> Replay clip auto-tagged</li><li><b>12:03:44</b> Vendor deposit confirmed</li></ul></article>
+      </div>
+    </section>
+
+    <section id="planner" class="view"><div class="section-head"><h2>Planning & Task Management</h2><p>Professional run-sheet for vendors, budgets, staff, approvals and event day execution.</p></div><div class="kanban"><div><h3>Before Event</h3><p>Venue booked</p><p>Security confirmed</p><p>PA system deposit due</p></div><div><h3>Event Day</h3><p>Gate scanners online</p><p>VIP tent setup</p><p>Medical desk active</p></div><div><h3>After Event</h3><p>Vendor ratings</p><p>Profit/loss report</p><p>Sponsor visibility report</p></div></div><div class="two-col"><article class="card"><h3>Budget intelligence</h3><p class="big">Break-even: 741 more regular tickets</p><p>Tracks tickets, sponsors, donations, booths, vendor balances and staff payments.</p></article><article class="card"><h3>Vendor control</h3><p>Decor • Catering • Sound • Security • Tents • Media • Transport • Venue • Medical • Cleaning</p></article></div></section>
+
+    <section id="ticketing" class="view"><div class="section-head"><h2>Ticketing, Registration & M-Pesa</h2><p>Sell tickets, prevent fake entries, verify payment codes and produce official reports.</p></div><div class="table-card"><table><thead><tr><th>Ticket</th><th>Price</th><th>Sold</th><th>Status</th></tr></thead><tbody><tr><td>Regular</td><td>KSh 500</td><td>2,100</td><td>Active</td></tr><tr><td>VIP</td><td>KSh 1,500</td><td>480</td><td>Active</td></tr><tr><td>VVIP Table of 10</td><td>KSh 25,000</td><td>36</td><td>Almost full</td></tr><tr><td>Vendor Booth</td><td>KSh 8,000</td><td>42</td><td>Review</td></tr></tbody></table></div><div class="two-col"><article class="card"><h3>M-Pesa flow</h3><p>Manual M-Pesa code entry now; Daraja STK Push and C2B callback ready for production.</p></article><article class="card"><h3>Ticket security</h3><p>Unique QR, device logs, duplicate scan alerts, wrong gate detection and offline check-in sync.</p></article></div></section>
+
+    <section id="gate" class="view"><div class="section-head"><h2>Phone Gate Scanner App</h2><p>Large, simple mobile UX for gate staff. Works offline and syncs later.</p></div><div class="phone-wrap"><div class="phone"><div class="phone-top">Gate A • Online</div><div class="scanner-box">QR</div><div class="valid">VALID TICKET</div><h3>Mary Wanjiku</h3><p>VIP • Table 6 • Seat 4</p><button class="primary full">Scan Next</button></div><div class="card"><h3>Gate features</h3><ul><li>Green valid / red invalid / yellow already used</li><li>Vibration and beep feedback</li><li>Guest, ticket type, seat/table, payment status</li><li>Staff pass, vendor pass, media pass and vehicle pass modes</li></ul></div></div></section>
+
+    <section id="sports" class="view"><div class="section-head"><h2>Sports Scoring & Live Scoreboard</h2><p>Capture who scored, at what second, with cards, assists, substitutions and match report.</p></div><div class="scoreboard"><div><span>Machakos Stars</span><strong>2</strong></div><b>63:42</b><div><span>Athi River FC</span><strong>1</strong></div></div><div class="two-col"><article class="card"><h3>Timestamped match events</h3><ul class="timeline"><li><b>18:22</b> Goal — Player 9, Assist Player 11</li><li><b>31:04</b> Yellow card — Player 4</li><li><b>45:00+2</b> Injury time started</li><li><b>63:42</b> Goal — Player 7, replay tagged</li></ul></article><article class="card"><h3>Public display</h3><p>TV/projector scoreboard with sponsor logos, lineups, scorers, cards and live announcements.</p></article></div></section>
+
+    <section id="race" class="view"><div class="section-head"><h2>Race Timing & Finish Capture</h2><p>Manual phone timing now, camera-assisted proof next, RFID/chip timing integration later.</p></div><div class="race-grid"><div class="timer">01:14:31.245</div><button class="primary">Capture Finish</button><button class="ghost">Add Bib Number</button></div><div class="table-card"><table><thead><tr><th>Pos</th><th>Bib</th><th>Name</th><th>Category</th><th>Finish Time</th></tr></thead><tbody><tr><td>1</td><td>204</td><td>Kiptoo M.</td><td>21K Men</td><td>01:14:31.245</td></tr><tr><td>2</td><td>118</td><td>Mutheu S.</td><td>21K Women</td><td>01:16:09.841</td></tr><tr><td>3</td><td>311</td><td>Ochieng D.</td><td>21K Men</td><td>01:17:02.118</td></tr></tbody></table></div></section>
+
+    <section id="replay" class="view"><div class="section-head"><h2>Camera, Replay & Fast Forward</h2><p>Phones, webcams, IP cameras and Edge Hub can record, tag moments and replay disputed finishes/goals.</p></div><div class="video-panel"><div class="video-fake"><span>CAM 02 — FINISH LINE</span><b>▶</b><em>10 sec before • moment • 10 sec after</em></div><div class="controls"><button>⏪ -10s</button><button>0.25x Slow</button><button>Frame +1</button><button>Fast Forward ⏩</button><button>Export Clip</button></div></div><div class="card"><h3>EventSphere Edge Hub</h3><p>A laptop/mini-PC at the venue that keeps camera recording, local ticket validation, timing, scoreboard display and cloud sync alive even when internet is weak.</p></div></section>
+
+    <section id="ai" class="view"><div class="section-head"><h2>AI Event Assistant</h2><p>Smart assistant for fraud alerts, summaries, sponsor reports, crowd insights and operational decisions.</p></div><div class="chat"><div class="bubble user">How many VIP guests have arrived?</div><div class="bubble ai">184 VIP guests checked in. Gate C has the highest VIP queue. Add one scanner there.</div><div class="bubble user">Generate post-match report.</div><div class="bubble ai">Report ready: final score 2–1, 3 goals, 1 yellow card, 2 replay clips, attendance 2,847.</div></div><div class="chips"><span>AI fraud detection</span><span>AI crowd queue alerts</span><span>AI race anomaly review</span><span>AI sponsor report</span><span>AI social highlights</span></div></section>
+
+    <section id="integrations" class="view"><div class="section-head"><h2>Integration Architecture</h2><p>Realistic production design for phones, PCs, cameras, displays, payments and external systems.</p></div><div class="integration-grid"><div>Web dashboard<br><small>Next.js/React</small></div><div>Mobile app<br><small>Flutter/React Native</small></div><div>Backend API<br><small>NestJS/Laravel</small></div><div>Realtime<br><small>WebSockets/Redis</small></div><div>Database<br><small>PostgreSQL</small></div><div>Payments<br><small>Safaricom Daraja</small></div><div>Video AI<br><small>Python/OpenCV</small></div><div>Edge Hub<br><small>Windows/Linux mini PC</small></div><div>Cameras<br><small>RTSP/USB/Phones</small></div><div>Devices<br><small>RFID/Barcode/Printers</small></div><div>Messaging<br><small>WhatsApp/SMS/Email</small></div><div>Displays<br><small>TV/Projector/LED</small></div></div></section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

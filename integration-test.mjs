@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+const base = process.env.API_BASE || 'http://127.0.0.1:8010';
+async function req(path, body){
+  const res = await fetch(base + path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
+  const data = await res.json();
+  if(!res.ok) throw new Error(`${path} ${res.status}: ${JSON.stringify(data)}`);
+  return data;
+}
+const health = await req('/health');
+assert.equal(health.ok, true);
+const event = await req('/events', {name:'Integration Test Race', event_type:'race', venue_name:'Nairobi Demo Ground'});
+assert.ok(event.id.startsWith('EV-'));
+const ticket = await req('/tickets', {event_id:event.id, guest_name:'Test Guest', guest_phone:'0722000000', ticket_type:'VIP', amount_cents:100000, mpesa_code:'IT'+Date.now()});
+assert.ok(ticket.pass_code.startsWith('ES-'));
+const check = await req('/checkins', {pass_code:ticket.pass_code, gate_name:'Integration Gate'});
+assert.equal(check.result, 'valid');
+const dup = await req('/checkins', {pass_code:ticket.pass_code, gate_name:'Integration Gate'});
+assert.equal(dup.result, 'duplicate');
+await req('/sports/match-events', {event_id:event.id, match_clock_ms:125000, event_kind:'goal', team_name:'A', player_name:'9'});
+await req('/sports/game-results', {event_id:event.id, sport_type:'table_tennis', game_name:'Singles', competitor_a:'Amina', competitor_b:'Njeri', score_a:11, score_b:8, set_number:1, result_kind:'set_score', status:'final'});
+await req('/sports/game-results', {event_id:event.id, sport_type:'chess', game_name:'Board 1', competitor_a:'Otieno', competitor_b:'Mwangi', score_a:1, score_b:0, result_kind:'checkmate', status:'final'});
+await req('/sports/game-results', {event_id:event.id, sport_type:'skating', game_name:'Speed Skating', competitor_a:'Skater 7', competitor_b:'Clock', score_a:82345, score_b:0, result_kind:'timed_run', clock_ms:82345, status:'final'});
+await req('/race/finish-captures', {event_id:event.id, bib_number:'204', participant_name:'Runner', category:'10K Men', source:'manual_phone'});
+await req('/replay-tags', {event_id:event.id, tag_kind:'finish_line_proof', camera_name:'CAM Finish', video_time_ms:123456});
+const dash = await req(`/events/${event.id}/dashboard`);
+assert.equal(dash.kpis.tickets, 1);
+assert.equal(dash.kpis.checked_in, 1);
+assert.equal(dash.kpis.match_events, 1);
+assert.equal(dash.kpis.sport_results, 3);
+assert.equal(dash.kpis.race_captures, 1);
+assert.equal(dash.kpis.replay_tags, 1);
+console.log('integration ok', event.id, ticket.pass_code);
