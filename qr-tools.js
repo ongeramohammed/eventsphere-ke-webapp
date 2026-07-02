@@ -1,6 +1,33 @@
 // EventSphere KE QR utilities: real QR generation + camera/file QR decoding.
 // Bundled dependencies: assets/vendor/qrcode-generator.js and assets/vendor/jsQR.js
 (function(){
+  function ticketUrl(passCode){
+    const id = String(passCode || '').trim();
+    try{
+      const url = new URL('ticket.html', window.location.href);
+      url.searchParams.set('pass', id);
+      return url.href;
+    }catch(_){
+      return 'ticket.html?pass=' + encodeURIComponent(id);
+    }
+  }
+
+  function extractPassCode(value){
+    const raw = String(value || '').trim();
+    if(!raw) return '';
+    // New QR payloads are openable URLs, e.g. ticket.html?pass=ES-...
+    try{
+      const url = new URL(raw, window.location.href);
+      const fromParam = url.searchParams.get('pass') || url.searchParams.get('ticket') || url.searchParams.get('code');
+      if(fromParam) return fromParam.trim();
+      const pathMatch = url.pathname.match(/(ES-[A-Z0-9-]+)/i);
+      if(pathMatch) return pathMatch[1].toUpperCase();
+    }catch(_){ /* Fall through to legacy parsing. */ }
+    // Legacy QR payloads were only the pass ID, e.g. ES-VIP-001.
+    const idMatch = raw.match(/\bES-[A-Z0-9-]+\b/i);
+    return (idMatch ? idMatch[0] : raw).trim().toUpperCase();
+  }
+
   function renderTicketQRCodes(root){
     if(!window.qrcode) return;
     (root || document).querySelectorAll('[data-qr-value]').forEach(function(box){
@@ -26,8 +53,14 @@
             if(qr.isDark(row, col)) ctx.fillRect((col+quiet)*scale, (row+quiet)*scale, scale, scale);
           }
         }
-        canvas.setAttribute('aria-label', 'Scannable QR ticket ' + value);
+        const passCode = extractPassCode(value);
+        canvas.setAttribute('aria-label', 'Openable ticket QR for ' + passCode);
         box.appendChild(canvas);
+        const link = document.createElement('a');
+        link.href = value;
+        link.className = 'qr-open-link';
+        link.textContent = 'Open ticket';
+        box.appendChild(link);
       }catch(err){
         box.textContent = value;
         box.title = 'QR generation failed: ' + err.message;
@@ -91,8 +124,9 @@
           try{
             const value = decodeCanvas(canvas);
             if(value){
-              onState('QR found: ' + value);
-              onResult(value);
+              const passCode = extractPassCode(value);
+              onState('QR found: ' + passCode);
+              onResult(passCode, value);
               stop();
               return;
             }
@@ -110,5 +144,5 @@
     return {stop:stop};
   }
 
-  window.EventSphereQR = { renderTicketQRCodes, decodeImageFile, startQrCamera, decodeCanvas };
+  window.EventSphereQR = { renderTicketQRCodes, decodeImageFile, startQrCamera, decodeCanvas, ticketUrl, extractPassCode };
 })();

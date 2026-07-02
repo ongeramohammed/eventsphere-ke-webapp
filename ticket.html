@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EventSphere KE Ticket</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mvp.css">
+  <style>
+    body{display:block;min-height:100vh;padding:18px;background:#07111f}.ticket-page{max-width:560px;margin:auto}.ticket-pass{background:#fff;color:#07111f;border-radius:28px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.32)}.ticket-pass h1{color:#07111f;margin:.2rem 0}.pass-code{font-size:30px;font-weight:900;letter-spacing:.05em;word-break:break-word}.ticket-actions{display:grid;gap:10px;margin-top:16px}.ticket-actions a,.ticket-actions button{display:block;text-align:center;border:0;border-radius:16px;padding:14px;font-weight:900;text-decoration:none}.ticket-actions .primary{background:#0566b8;color:#fff}.ticket-actions .ghost{background:#eef4ff;color:#07111f}.muted-dark{color:#475569}.ticket-status{margin:14px 0;padding:12px;border-radius:16px;background:#f8fafc}.ticket-status.ok{background:#dcfce7}.ticket-status.warn{background:#fef3c7}.ticket-status.bad{background:#fee2e2}
+  </style>
+</head>
+<body>
+<main class="ticket-page">
+  <div class="brand staff-card"><div class="brand-mark">ES</div><div><h1 style="margin:0;font-size:20px">EventSphere KE</h1><span>Ticket Pass</span></div></div>
+  <section class="ticket-pass">
+    <p class="eyebrow">Openable QR ticket</p>
+    <h1 id="ticketTitle">Ticket Pass</h1>
+    <div class="pass-code" id="passCode">ES-...</div>
+    <div id="ticketStatus" class="ticket-status">Checking local ticket details…</div>
+    <p class="muted-dark">Show this screen or the QR code at the gate. Staff can scan the QR or tap the staff scanner below.</p>
+    <div class="ticket-actions">
+      <a id="staffLink" class="primary" href="staff-app.html">Open Staff Scanner</a>
+      <a class="ghost" href="mvp.html">Back to Command Center</a>
+      <button id="copyPass" class="ghost" type="button">Copy Pass ID</button>
+    </div>
+  </section>
+</main>
+<script src="qr-tools.js"></script>
+<script src="ticket.js"></script>
+</body>
+</html>

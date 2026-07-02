@@ -15,14 +15,18 @@ function setupApiPanel(){ $('#staffLiveBtn')?.addEventListener('click',connectSt
 function updateApiPanel(){if($('#apiState')) $('#apiState').textContent=apiStatusText(); const db=load(); if($('#syncLog')) $('#syncLog').innerHTML=(db.syncLog||[]).map(x=>`<li class="${x.ok?'oktxt':'badtxt'}">${new Date(x.ts).toLocaleTimeString()} — ${x.msg}</li>`).join('') || '<li>No sync activity yet.</li>';}
 let qrScanner=null;
 function setQrState(msg){ if($('#qrScanState')) $('#qrScanState').textContent=msg; }
+function passFromValue(value){return window.EventSphereQR?.extractPassCode ? window.EventSphereQR.extractPassCode(value) : (value||'').trim()}
 function acceptScannedPass(value){
-  const id=(value||'').trim();
+  const id=passFromValue(value);
   if(!id){ setQrState('No QR code found. Try again or use manual entry.'); return; }
   $('#staffPass').value=id;
   setQrState('Scanned '+id+' — validating now.');
   $('#staffCheck').click();
 }
 function setupQrScanner(){
+  const params=new URLSearchParams(location.search);
+  const preset=passFromValue(params.get('pass')||params.get('ticket')||params.get('code')||'');
+  if(preset){ $('#staffPass').value=preset; setQrState('Ticket loaded from QR link: '+preset+'. Tap Validate Ticket to check in.'); }
   $('#startQrScan')?.addEventListener('click',()=>{
     try{
       if(qrScanner) qrScanner.stop();
